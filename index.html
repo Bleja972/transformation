@@ -70,7 +70,12 @@ header{padding:.32em;gap:.32em}header h1{font-size:25px}header button,header a{p
 .tile.passed{background:linear-gradient(#c6ffeb,#46caaa)}
 .pawn{position:absolute;top:6%;width:7.8%;height:44%;filter:drop-shadow(0 1cqh 1cqh #280e00)}
 #cast .unit{filter:drop-shadow(0 1cqh .7cqh #210b00bd)}
-#cast .bonus{filter:drop-shadow(0 0 1cqh #ffc435)}</style>
+#cast .bonus{filter:drop-shadow(0 0 1cqh #ffc435)}.tenGroup{position:absolute;pointer-events:none;z-index:3;filter:drop-shadow(0 0 1px #351200)}
+.tenGroup svg{width:100%;height:100%;overflow:visible;display:block}
+.tenGroup rect{stroke:#fff126;stroke-width:clamp(1.6px,1.65cqh,5px);fill:none;stroke-dasharray:1 1}
+.tenGroup.newTen rect{animation:ringTen .42s ease-out both}
+@keyframes ringTen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
 <main><header><a href="https://bleja972.github.io/" target="_top" title="Accueil du blog">⌂ Accueil</a><h1>Le grand théâtre des problèmes</h1><label for=pick>Choisir un problème</label><select id=pick></select><button id=sound>Son activé</button><button id=full title="Plein écran" aria-label="Plein écran">⛶</button></header>
 <section id=stage><div id=opening class=closed><div id=back></div><div id=cast></div><div class=drape></div><div class=drape></div></div><div id=plaque></div></section>
 <div id=desk><div id=left>
@@ -138,21 +143,30 @@ async function dress(){
  function put(cls,style,html=''){
  const e=document.createElement('div');e.className=cls;e.style.cssText=style;e.innerHTML=html;c.append(e);return e
  }
+ function ring(n,fresh=false){
+ if(track||n%10)return
+ const g=n/10-1,wide=goal>40,rows=Math.ceil(goal/(wide?20:10))
+ const x=bus?7.2+g*14.75:wide?2.3+48.3*(g%2):2.5
+ const y=bus?20:3+(Math.floor(g/(wide?2:1))*94+3.5)/rows
+ const w=bus?13.65:wide?46.5:95,h=bus?51:87/rows
+ const el=put('tenGroup'+(fresh?' newTen':''),'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%','<svg aria-hidden="true"><rect width="100%" height="100%" rx="2.8cqh" ry="2.8cqh" pathLength="1"/></svg>')
+ el.setAttribute('role','img');el.setAttribute('aria-label',bus?'10 passagers':'10 billes')
+ }
  function add(i){
  const gain=i>=start
  if(bus){
  const tone=gain?'#ed5814':['#175ea2','#14735d','#6d3991'][i%3]
- return put('unit rider','left:'+(9.3+i%14*5.31)+'%;top:'+(27+Math.floor(i/14)*18)+'%;width:min(5.2cqw,17.8cqh)',unitArt('élèves',tone))
+ return put('unit rider','left:'+(11.7+Math.floor(i/10)*14.75+i%2*4.6)+'%;top:'+(25+Math.floor(i%10/2)*10.25)+'%;width:min(4.4cqw,9.9cqh)',unitArt('élèves',tone))
  }
  const cols=goal>40?20:10,rows=Math.ceil(goal/cols),tone=gain?'#ff8b09':['#09baaf','#1387ed','#13ca99','#379ded','#00b9e8'][i%5]
- return put('unit'+(gain?' bonus':''),'left:'+(50+(i%cols-(cols-1)/2)*94/cols)+'%;top:'+(50+(Math.floor(i/cols)-(rows-1)/2)*92/rows)+'%;width:min('+88/cols+'cqw,'+88/rows+'cqh)','<span class="orb" style="--tone:'+tone+'"></span>')
+ return put('unit'+(gain?' bonus':''),'left:'+((cols===20?25.55+48.3*Math.floor(i%20/10):50)+(i%10-4.5)*(cols===20?4.49:9.25))+'%;top:'+(50+(Math.floor(i/cols)-(rows-1)/2)*94/rows)+'%;width:min('+83/cols+'cqw,'+78/rows+'cqh)','<span class="orb" style="--tone:'+tone+'"></span>')
  }
  if(track){
  for(let n=33;n<=43;n++)put('tile'+(n===start?' passed':''),'left:'+(2+(n-33)*8.8)+'%',n)
  pawn=put('pawn','left:19.6%','<svg viewBox="0 0 60 92" width="100%" height="100%"><defs><linearGradient id="red"><stop stop-color="#891407"/><stop offset=".36" stop-color="#ff6652"/><stop offset=".65" stop-color="#d11a08"/><stop offset="1" stop-color="#770900"/></linearGradient></defs><path fill="url(#red)" stroke="#791c0c" d="M19 32Q22 58 4 76Q-5 91 30 91T56 76Q38 58 41 32Z"/><circle cx="30" cy="21" r="20" fill="url(#red)"/><ellipse cx="22" cy="12" rx="6" ry="4" fill="white" opacity=".8"/></svg>')
  }else{
  if(bus){put('busBody','');put('wheel','left:14%');put('wheel','right:14%')}
- for(let i=0;i<start;i++)add(i)
+ for(let i=0;i<start;i++){add(i);ring(i+1)}
  }
  if(!tried.has(idx))return
  for(let i=start;i<goal;i++){
@@ -166,7 +180,7 @@ async function dress(){
  if(!reduced)await u.animate(bus?[{transform:'translate('+(88-parseFloat(u.style.left))+'cqw,32cqh) scale(.5)'},{transform:'none'}]:[{transform:'translate(10cqw,-96cqh) rotate(140deg)'},{transform:'translateY(0)',offset:.74},{transform:'translateY(-21%)',offset:.86},{transform:'none'}],{duration:bus?385:565,easing:'ease-in-out'}).finished
  }
  if(id!==run)return
- if(!reduced)impact(i)
+ ring(i+1,true);if(!reduced)impact(i)
  }
  if(solved.has(idx)&&!reading)play(clap)
 }
